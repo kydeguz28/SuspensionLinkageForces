@@ -1677,8 +1677,8 @@ FORM: Read-mode load-path trace inside the established optical inspection bench;
           <div class="calc-ledger">
             <h3>${escapeHtml(labelName(row.assembly))} · ${escapeHtml(labelName(row.member))}</h3>
             <form class="tube-spec-editor" data-tube-editor="${escapeHtml(sizingRowKey(row))}">
-              <label>OD in<input name="tube_od_in" type="number" min="0.001" step="0.001" value="${row.tube_od_in.toFixed(4)}"></label>
-              <label>ID in<input name="tube_id_in" type="number" min="0" step="0.001" value="${row.tube_id_in.toFixed(4)}"></label>
+              <label>OD in<input name="tube_od_in" type="number" min="0.001" step="0.0001" value="${row.tube_od_in.toFixed(4)}"></label>
+              <label>ID in<input name="tube_id_in" type="number" min="0" step="0.0001" value="${row.tube_id_in.toFixed(4)}"></label>
               <button type="submit">Apply + save</button>
               <button type="button" data-reset-tube="${escapeHtml(sizingRowKey(row))}">Use configured</button>
               <span class="table-muted">Saved in this browser</span>

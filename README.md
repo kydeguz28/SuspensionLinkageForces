@@ -251,7 +251,14 @@ Run `python auto_spec.py` to select minimum-area catalog tubes and the smallest
 JMX size that meets MS >= +0.10 at both ends across all four corners and all load
 cases. This writes the selected dimensions and ends into `examples/mk12_front.json`,
 regenerates `index.html`, and refreshes `reports/auto_spec.md` and the bolt schedule.
-Material strengths and safety factors are retained. The saved configuration uses
+The active catalog contains the 11 tubing OD/ID pairs from the supplied stock list,
+recorded in `examples/sources/allowed_4130_tubes.json`. OD-only round and hex stock
+are excluded. Front and rear pushrod tubes use FS 3 for yield, ultimate strength,
+and Euler buckling. Other tubes retain FS 1.3 for yield and 1.5 for ultimate/buckling;
+rod-end and bolt factors are unchanged. Per-member `yield_safety_factor` and
+`ultimate_safety_factor` override material defaults, including browser recalculation.
+The stock/FS update starts a new spec revision so earlier browser overrides do not
+mask it. The saved configuration uses
 explicit dimensions (`auto_size_tubes: false`) so exported specs match the selection.
 Damper ratings and physical joint/insert fit remain unverified. Browser-saved tube
 or JMX overrides take precedence over regenerated defaults.

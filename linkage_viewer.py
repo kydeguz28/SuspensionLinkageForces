@@ -54,7 +54,7 @@ def write_viewer_html(
         rendered = rendered.replace('Governing member loads</h1>', 'Minimum-weight member candidates</h1>', 1)
         rendered = rendered.replace(
             '<p class="sizing-copy">Peak axial force',
-            '<p class="sizing-copy"><strong>Final defaults · 25 September 2026.</strong> '
+            '<p class="sizing-copy"><strong>Configured auto-sized defaults.</strong> '
             'Selected tubes and rod ends meet modeled MS ≥ +0.10 across all load cases. '
             'Edits are saved in this browser; use Reset saved specs to restore these defaults. '
             'These are calculation candidates: tube-insert fit, attachment bending, and damper ratings remain unverified.</p>'

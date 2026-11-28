@@ -16,6 +16,17 @@ const opposite = sizingRows.find(r => r.assembly === 'rear_left' && r.member ===
 assert.equal(row.chassis_jmx, 'JMX4');
 assert.equal(Object.keys(savedTubeSpecs).length, 0);
 assert.equal(Object.keys(savedJmxSpecs).length, 0);
+for (const pushrod of sizingRows.filter(r => r.member === 'pushrod')) {
+  assert.equal(pushrod.yield_safety_factor, 3);
+  assert.equal(pushrod.ultimate_safety_factor, 3);
+  const recalculated = tubeChecksFor(pushrod, pushrod.tube_od_in, pushrod.tube_id_in);
+  const solvedRow = payload.result.assemblies.find(a => a.name === pushrod.assembly).sizing_summary.find(r => r.member === 'pushrod');
+  for (const check of recalculated.checks) {
+    const solvedCheck = solvedRow.tube_checks.find(c => c.mode === check.mode && c.case === check.case);
+    assert(Math.abs(check.allowable_load_lbf - solvedCheck.allowable_load_lbf) < 1e-8);
+    assert(Math.abs(check.margin - solvedCheck.margin) < 1e-8);
+  }
+}
 const originalWheel = row.wheel_jmx;
 const originalChecks = JSON.stringify(row.hardware_checks.filter(c => c.connection === 'wheel'));
 savedJmxSpecs[jmxKey(row)] = {chassis_jmx:'JMX5'};

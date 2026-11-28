@@ -44,8 +44,8 @@ def auto_spec(config, target=0.1):
         f'Catalog auto-selection with minimum modeled margin {target:g} across both '
         'sides and every load case. Minimum-weight tubes (minimum area at fixed length and density) and smallest passing '
         f"JMX size at both ends. Minimum tube OD {sizing.get('minimum_tube_od_in', 0):g} in. "
-        'Original material strengths and safety factors retained. '
-        'McMaster OD/ID pairs are recorded in examples/sources/mcmaster_4130_tubes.json. '
+        'Configured material strengths and per-member tube safety factors retained. '
+        f"Stock OD/ID pairs: {sizing.get('tube_catalog_source', 'configured tube catalog')}. "
         'Rod-end checks remain workbook proxies; physical fit and damper ratings unverified.'
     )
     result = solve_config(config)
@@ -64,9 +64,10 @@ def main():
     write_viewer_html(expand_config(config), result, ROOT / 'index.html')
     lines = ['# Mk12 minimum-weight tube candidates', '',
              f"Minimum tube OD: {config['sizing'].get('minimum_tube_od_in', 0):g} in.", '',
-             'Objective: minimize tube weight at each fixed member length and common material density. Weight is proportional to A = pi/4 * (OD^2 - ID^2). Actual listed OD/ID pairs are used; nominal wall labels may be rounded. Supplier references identify catalog rows, not a selected purchase length.', '',
-             'Target: MS >= +0.10 for every modeled tube, JMX proxy, bolt shear, rod-end shank, and plug check. Existing strengths and safety factors retained. Both sides and all seven cases checked. Dimensions are inches.', '',
-             '| Axle | Member | Tube OD | Wall | ID | McMaster reference | Weight reduction vs previous tube | Both ends | Bolt bore | Minimum MS | Governing mode |',
+             'Objective: minimize tube weight at each fixed member length and common material density. Weight is proportional to A = pi/4 * (OD^2 - ID^2). Exact listed OD/ID pairs are used.', '',
+             'Target: MS >= +0.10 for every modeled tube, JMX proxy, bolt shear, rod-end shank, and plug check. Configured strengths and per-member tube safety factors retained. Both sides and all seven cases checked. Dimensions are inches.', '',
+             f"Stock source: {config['sizing'].get('tube_catalog_source', 'configured tube catalog')}. Only listed tube OD/ID pairs are eligible.", '',
+             '| Axle | Member | Tube OD | Wall | ID | Tube FS yield / ultimate & buckling | Weight reduction vs 0.4375 OD / 0.3395 ID reference | Both ends | Bolt bore | Minimum MS | Governing mode |',
              '|---|---|---:|---:|---:|---|---:|---|---|---:|---|']
     for assembly in result['assemblies']:
         if not assembly['name'].endswith('_right'):
@@ -77,7 +78,7 @@ def main():
             bore = config['sizing']['hardware']['bolt_diameter_in'][row['chassis_jmx']]
             item = next(t for t in config['sizing']['tube_catalog'] if abs(t['tube_od_in']-row['tube_od_in']) < 1e-8 and abs(t['tube_id_in']-row['tube_id_in']) < 1e-8)
             reduction = 100*(1-(row['tube_od_in']**2-row['tube_id_in']**2)/(.4375**2-.3395**2))
-            lines.append(f"| {assembly['name'].split('_')[0]} | {row['member']} | {row['tube_od_in']:.4f} | {item['wall_thickness_in']:.3f} | {row['tube_id_in']:.4f} | [{item['supplier_reference']}]({item['source_url']}) | {reduction:.1f}% | {row['chassis_jmx']} | AN{round(16*bore)} | {row['governing_margin']:.3f} | {row['governing_margin_mode']} |")
+            lines.append(f"| {assembly['name'].split('_')[0]} | {row['member']} | {row['tube_od_in']:.4f} | {item['wall_thickness_in']:.5f} | {row['tube_id_in']:.4f} | {row['yield_safety_factor']:g} / {row['ultimate_safety_factor']:g} | {reduction:.1f}% | {row['chassis_jmx']} | AN{round(16*bore)} | {row['governing_margin']:.3f} | {row['governing_margin_mode']} |")
     lines += ['', 'Damper ratings are not supplied. Shared upright joints, shock-eye fit, pivot moment/bending, tab and weld strength, and tube-insert fit are not verified by these member checks. Bolt lengths require measured grip stacks. Browser-saved tube/JMX overrides can supersede these defaults.', '']
     (ROOT / 'reports/auto_spec.md').write_text('\n'.join(lines), encoding='utf-8')
     bolt_lines = ['# AN joint-bolt schedule - preliminary', '',

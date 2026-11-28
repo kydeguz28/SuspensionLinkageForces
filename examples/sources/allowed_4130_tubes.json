@@ -1,0 +1,60 @@
+{
+  "source_note": "User-provided Stock Types screenshot, 2026-11-28. Exact listed 4130 tube OD/ID pairs; OD-only round and hex stock excluded.",
+  "tube_catalog": [
+    {
+      "tube_od_in": 0.375,
+      "tube_id_in": 0.31,
+      "wall_thickness_in": 0.0325
+    },
+    {
+      "tube_od_in": 0.4375,
+      "tube_id_in": 0.34,
+      "wall_thickness_in": 0.04875
+    },
+    {
+      "tube_od_in": 0.5,
+      "tube_id_in": 0.26,
+      "wall_thickness_in": 0.12
+    },
+    {
+      "tube_od_in": 0.5,
+      "tube_id_in": 0.334,
+      "wall_thickness_in": 0.083
+    },
+    {
+      "tube_od_in": 0.5,
+      "tube_id_in": 0.384,
+      "wall_thickness_in": 0.058
+    },
+    {
+      "tube_od_in": 0.5,
+      "tube_id_in": 0.402,
+      "wall_thickness_in": 0.049
+    },
+    {
+      "tube_od_in": 0.5,
+      "tube_id_in": 0.444,
+      "wall_thickness_in": 0.028
+    },
+    {
+      "tube_od_in": 0.5625,
+      "tube_id_in": 0.323,
+      "wall_thickness_in": 0.11975
+    },
+    {
+      "tube_od_in": 0.75,
+      "tube_id_in": 0.62,
+      "wall_thickness_in": 0.065
+    },
+    {
+      "tube_od_in": 0.875,
+      "tube_id_in": 0.635,
+      "wall_thickness_in": 0.12
+    },
+    {
+      "tube_od_in": 1.75,
+      "tube_id_in": 1.56,
+      "wall_thickness_in": 0.095
+    }
+  ]
+}

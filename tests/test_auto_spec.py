@@ -29,6 +29,19 @@ class AutoSpecTests(unittest.TestCase):
                     self.assertIsNone(row['governing_margin'])
                     continue
                 self.assertGreaterEqual(row['tube_od_in'], 0.375)
+                self.assertIn((row['tube_od_in'], row['tube_id_in']),
+                              [(t['tube_od_in'], t['tube_id_in']) for t in selected['sizing']['tube_catalog']])
+                expected_yield, expected_ultimate = (3.0, 3.0) if row['member'] == 'pushrod' else (1.3, 1.5)
+                self.assertEqual(row['yield_safety_factor'], expected_yield)
+                self.assertEqual(row['ultimate_safety_factor'], expected_ultimate)
+                for check in row['tube_checks']:
+                    if check['mode'] == 'tube axial yield':
+                        capacity = row['tube_area_in2'] * row['yield_strength_psi'] / expected_yield
+                    elif check['mode'] == 'tube axial ultimate':
+                        capacity = row['tube_area_in2'] * row['ultimate_strength_psi'] / expected_ultimate
+                    else:
+                        capacity = row['critical_buckling_load_lbf'] / expected_ultimate
+                    self.assertAlmostEqual(check['allowable_load_lbf'], capacity)
                 for kind in ('tube_checks', 'jmx_checks', 'hardware_checks'):
                     self.assertTrue(row[kind])
                     for check in row[kind]:

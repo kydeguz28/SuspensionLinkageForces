@@ -671,8 +671,6 @@ def build_sizing_summary(
     elastic_modulus = float(material.get("elastic_modulus_psi", 29_000_000.0))
     yield_strength = float(material.get("yield_strength_psi", 70_000.0))
     ultimate_strength = float(material.get("ultimate_strength_psi", 95_000.0))
-    yield_factor = float(material.get("yield_safety_factor", 1.3))
-    ultimate_factor = float(material.get("ultimate_safety_factor", 1.5))
     effective_length = float(material.get("effective_length_factor", 1.0))
     auto_size_tubes = bool(sizing.get("auto_size_tubes", False))
     minimum_tube_margin = float(sizing.get("minimum_tube_margin", 0.0))
@@ -682,6 +680,10 @@ def build_sizing_summary(
     rows: list[dict[str, Any]] = []
 
     for member_name, specification in member_sizing.items():
+        yield_factor = float(specification.get("yield_safety_factor", material.get("yield_safety_factor", 1.3)))
+        ultimate_factor = float(specification.get("ultimate_safety_factor", material.get("ultimate_safety_factor", 1.5)))
+        if not all(math.isfinite(factor) and factor > 0 for factor in (yield_factor, ultimate_factor)):
+            raise ValueError(f"Invalid tube safety factor for {axle}.{member_name}")
         loads = []
         for case in solved["load_cases"]:
             member = next(item for item in case["members"] if item["name"] == member_name)
