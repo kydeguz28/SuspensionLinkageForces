@@ -810,7 +810,8 @@ def build_sizing_summary(
         jmx_checks: list[dict[str, Any]] = []
         hardware_checks: list[dict[str, Any]] = []
         for end_key in ("chassis_jmx", "wheel_jmx"):
-            selection = str(specification.get(end_key, "NA"))
+            # Explicit null means no physical rod end, e.g. an A-arm outboard end.
+            selection = str(specification.get(end_key) or "NA")
             allowable = jmx_allowables.get(selection)
             jmx_selected_allowables[end_key] = float(allowable) if allowable is not None else None
             end_checks: list[dict[str, Any]] = []

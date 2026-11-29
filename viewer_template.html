@@ -851,7 +851,7 @@ FORM: Read-mode load-path trace inside the established optical inspection bench;
         <div class="sizing-metric"><strong id="sizingAutoCount">0</strong><span>auto-sized tubes</span></div>
         <div class="sizing-metric"><strong id="sizingJmxFailCount">0</strong><span>JMX proxy failures</span></div>
       </div>
-        <p class="sizing-proxy-note"><strong>Tube specification:</strong> each member uses its configured OD and ID by default. One solved axial member force is applied at full magnitude to the tube and to each of its two rod ends—it is not divided between them. Choose inboard and outboard JMX sizes independently below. Changes apply to both sides of the axle and are saved in this browser; export member specs to keep a copy. Set <code>auto_size_tubes</code> to <code>true</code> only to select the lightest catalog tube meeting the target margin. Yield, ultimate, Euler buckling, and JMX axial-proxy margins are evaluated for every supplied load case. Select a member or “Calculations” to audit every check.</p>
+        <p class="sizing-proxy-note"><strong>Tube specification:</strong> each member uses its configured OD and ID by default. One solved axial member force is applied at full magnitude to the tube and to each fitted rod end—it is not divided between them. A-arm legs have inboard rod ends only; their outboard interfaces have no per-leg rod end. Choose JMX sizes independently at fitted ends below. Changes apply to both sides of the axle and are saved in this browser; export member specs to keep a copy. Set <code>auto_size_tubes</code> to <code>true</code> only to select the lightest catalog tube meeting the target margin. Yield, ultimate, Euler buckling, and JMX axial-proxy margins are evaluated for every supplied load case. Select a member or “Calculations” to audit every check.</p>
 
       <div class="sizing-table-wrap">
         <table class="sizing-table">
@@ -887,7 +887,7 @@ FORM: Read-mode load-path trace inside the established optical inspection bench;
     <div class="sizing-shell">
       <header class="sizing-head">
         <div><h1 class="sizing-title">Tube plugs &amp; thread engagement</h1>
-          <p class="sizing-copy">One plug at each end of every linkage tube. JMX selections follow Member Sizing, including browser overrides. Each end carries the full member force.</p>
+          <p class="sizing-copy">One threaded plug at each fitted rod-end interface. A-arm outboard interfaces have no rod-end plug. JMX selections follow Member Sizing, including browser overrides. Each end carries the full member force.</p>
           <p class="sizing-copy">Proposed engagement starts at the workbook minimum rounded up to whole threads. Edit each end independently; these are design dimensions, not measured installed engagement.</p>
         </div>
         <div class="sizing-filters">
@@ -1250,6 +1250,7 @@ FORM: Read-mode load-path trace inside the established optical inspection bench;
       function axleOf(row) { return configAssemblies.find(a => a.name === row.assembly)?.axle || row.assembly.split("_")[0]; }
       function jmxKey(row) { return `${axleOf(row)}:${row.member}`; }
       function applyJmxEnd(row, end, selection) {
+        if (row[end] === null) return; // No physical rod end at this interface.
         const variant = jmxVariants[sizingRowKey(row)]?.[selection];
         if (!variant) throw new Error("Unsupported JMX selection.");
         const prefix = end.replace("_jmx", "");
@@ -1550,6 +1551,7 @@ FORM: Read-mode load-path trace inside the established optical inspection bench;
         for (const row of sizingRows) {
           if(row.member==="shock" || (corner!=="all"&&row.assembly!==corner))continue;
           for(const end of ["chassis_jmx","wheel_jmx"]) {
+            if(row[end]===null)continue;
             if(endFilter!=="all"&&endFilter!==end)continue;
             const key=plugKey(row,end),plug=calculatePlug(row,end,savedPlugLengths[key]);
             count++; if(!plug.valid)invalid++; else total+=plug.weight;
@@ -1596,6 +1598,7 @@ FORM: Read-mode load-path trace inside the established optical inspection bench;
         }
       }
       function jmxEditor(row, end) {
+        if (row[end] === null) return '<span>N/A — no rod end</span>';
         const options = Object.keys(jmxVariants[sizingRowKey(row)] || {});
         if (!options.length) return formatJmx(row[end], row[end+"_margin"]);
         const label = `${labelName(row.assembly)} ${labelName(row.member)} ${end === "chassis_jmx" ? "inboard" : "outboard"} JMX`;
@@ -2220,7 +2223,7 @@ FORM: Read-mode load-path trace inside the established optical inspection bench;
             const row = sizingRows.find(r => jmxKey(r) === key);
             if (!row || !ends || typeof ends !== "object") throw new Error(`Unknown JMX member: ${key}`);
             for (const [end, selection] of Object.entries(ends)) {
-              if (!["chassis_jmx", "wheel_jmx"].includes(end) || !jmxVariants[sizingRowKey(row)]?.[selection]) throw new Error(`Invalid JMX specification for ${key}`);
+              if (!["chassis_jmx", "wheel_jmx"].includes(end) || row[end] === null || !jmxVariants[sizingRowKey(row)]?.[selection]) throw new Error(`Invalid JMX specification for ${key}`);
             }
           }
           if (!imported || typeof imported !== "object") throw new Error("Expected a tube_specs object.");

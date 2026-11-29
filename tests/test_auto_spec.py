@@ -1,11 +1,31 @@
 import copy
+import csv
 import json
+import tempfile
 import unittest
 from pathlib import Path
-from auto_spec import auto_spec
+from auto_spec import auto_spec, write_reports
+from suspension_linkage_forces import solve_config
 
 
 class AutoSpecTests(unittest.TestCase):
+    def test_bolt_csv_tracks_solved_loads_and_selected_bores(self):
+        config = json.loads((Path(__file__).resolve().parents[1] / 'examples/mk12_front.json').read_text())
+        result = solve_config(config)
+        with tempfile.TemporaryDirectory() as directory:
+            write_reports(config, result, Path(directory))
+            with (Path(directory) / 'joint_bolt_schedule.csv').open(newline='', encoding='utf-8') as handle:
+                rows = list(csv.DictReader(handle))
+        expected = result['joint_bolt_schedule']['rows']
+        self.assertEqual(len(rows), len(expected))
+        for actual, solved in zip(rows, expected):
+            self.assertEqual((actual['axle'], actual['joint']), (solved['axle'], solved['joint']))
+            self.assertAlmostEqual(float(actual['load_lbf']), solved['load_lbf'])
+            self.assertEqual(actual['configured_bore_in'], str(solved['configured_bore_in']) if solved['configured_bore_in'] is not None else '')
+            self.assertEqual(actual['single_shear_min'], solved['single']['series'])
+            self.assertEqual(actual['double_shear_min'], solved['double']['series'])
+            self.assertEqual(actual['governing_case'], solved['governing_case'])
+
     def test_all_corners_all_member_checks_pass_without_changing_loads(self):
         config = json.loads((Path(__file__).resolve().parents[1] / 'examples/mk12_front.json').read_text())
         original = copy.deepcopy(config)
@@ -29,6 +49,11 @@ class AutoSpecTests(unittest.TestCase):
                     self.assertIsNone(row['governing_margin'])
                     continue
                 self.assertGreaterEqual(row['tube_od_in'], 0.375)
+                if row['member'].startswith(('upper_', 'lower_')):
+                    self.assertIsNone(row['wheel_jmx'])
+                    self.assertIsNone(row['wheel_jmx_margin'])
+                    self.assertTrue(all(c['connection'] != 'wheel' for c in row['hardware_checks']))
+                    self.assertTrue(all(not c['mode'].startswith('wheel ') for c in row['jmx_checks']))
                 self.assertIn((row['tube_od_in'], row['tube_id_in']),
                               [(t['tube_od_in'], t['tube_id_in']) for t in selected['sizing']['tube_catalog']])
                 expected_yield, expected_ultimate = (3.0, 3.0) if row['member'] == 'pushrod' else (1.3, 1.5)

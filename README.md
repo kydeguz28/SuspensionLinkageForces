@@ -1,5 +1,9 @@
 # Bruin Formula Racing Suspension Linkage Calculator
 
+**New maintainer:** start with [the suspension lead handoff guide](docs/HANDOFF.md).
+It maps the source files, design-change workflow, checks, and deployment.
+Run `python tools/check.py` for complete verification (Python and Node.js required).
+
 This is a dependency-free Python version of the core calculation in the supplied
 Mk11 suspension-force spreadsheet. It accepts multiple tire load cases and 3D
 pickup coordinates, then calculates:
@@ -69,17 +73,17 @@ at each hardpoint and reports the governing case and matching vector components.
 
 Sizing uses each member's configured `tube_od_in` and `tube_id_in` with 4130
 properties: 29 Msi elastic modulus, 70 ksi yield, 95 ksi ultimate, FSy 1.3, and
-FSu 1.5. Every supplied load case is checked for axial yield and ultimate; every
+FSu 1.5 by default; current front/rear pushrod tubes override both factors to 3.
+Every supplied load case is checked for axial yield and ultimate; every
 compression case is also checked for Euler buckling. Set `auto_size_tubes` to
 `true` to instead select the minimum-area catalog tube that clears
 `minimum_tube_margin`. A member is a two-force load path: its solved signed
 axial force is the tube force, and its magnitude is also the applied load at
-each of that tube's two rod ends. It is **not** split between tube and ends, or
-halved between ends. `chassis_jmx` and `wheel_jmx` therefore specify the two
-physical rod ends for one tube and each is checked at the full member-force
-magnitude. The reference configuration now provides both selections for every
-tube (outboard sizes are matched to the corresponding inboard size pending
-packaging confirmation). Their displayed margin is a workbook-derived axial
+each fitted rod end. It is **not** split between tube and ends. A-arm legs have
+inboard rod ends only: `wheel_jmx: null` means no outboard rod end or threaded
+rod-end plug. Tie rods and pushrods have rod ends at both interfaces. There are
+32 fitted rod ends across the four corners; separate upright joints are not
+per-leg JMX rod ends. Their displayed margin is a workbook-derived axial
 tensile proxy, not a substitute for the rod-end manufacturer's
 radial/misalignment rating. A margin is calculated as `allowable / applied - 1`,
 so a negative value fails.
@@ -222,7 +226,8 @@ joint bending, fatigue, tabs, welds or the model's idealized arm load path.
 
 Current snapshot downloads: `reports/joint_bolt_schedule.csv` and
 `reports/joint_bolt_schedule.md`. The JSON and viewer schedules regenerate with
-the solver; these report snapshots must be refreshed after geometry changes.
+the solver; run `python auto_spec.py` to refresh both report snapshots after
+geometry or sizing changes. `python tools/check.py` detects stale snapshots.
 
 Cornering loads include both original and mirrored acceleration/braking cases.
 Mirroring swaps left/right wheel loads and reverses the lateral component,
@@ -248,7 +253,7 @@ existing selections. This naming update does not change geometry or load signs.
 ## Current auto-selected Mk12 specifications
 
 Run `python auto_spec.py` to select minimum-area catalog tubes and the smallest
-JMX size that meets MS >= +0.10 at both ends across all four corners and all load
+JMX size that meets MS >= +0.10 at fitted ends across all four corners and all load
 cases. This writes the selected dimensions and ends into `examples/mk12_front.json`,
 regenerates `index.html`, and refreshes `reports/auto_spec.md` and the bolt schedule.
 The active catalog contains the 11 tubing OD/ID pairs from the supplied stock list,
@@ -265,14 +270,15 @@ or JMX overrides take precedence over regenerated defaults.
 
 ## Plug thread engagement
 
-The **Plugs** tab maps each physical tube end to its current JMX3/4/5 selection.
-It reproduces the supplied workbook's Minimum Thread Engagement rows 9–11,
+The **Plugs** tab maps each fitted rod-end interface to its current JMX3/4/5 selection.
+A-arm outboard ends are excluded.
+It reproduces the supplied workbook's Minimum Thread Engagement rows 9â€“11,
 including the 1.5 engagement factor and source thread dimensions. Defaults round
 up to full threads and then five decimal places. Proposed lengths are editable
 and saved independently per corner/end in this browser. JMX and tube overrides
 from Member Sizing update the plug calculations when the tab opens.
 
-Cap thickness is 0.130 in and density is 0.284 lb/in³. Weight uses annular cap and
+Cap thickness is 0.130 in and density is 0.284 lb/inÂ³. Weight uses annular cap and
 insert volumes with current tube OD/ID, correcting the workbook's inconsistent
 E17/E26 formulas and historical front references. Missing thread data or impossible
 insert geometry does not produce a valid weight. Positive insert wall is only a

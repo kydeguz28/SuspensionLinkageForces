@@ -16,6 +16,16 @@ const opposite = sizingRows.find(r => r.assembly === 'rear_left' && r.member ===
 assert.equal(row.chassis_jmx, 'JMX4');
 assert.equal(Object.keys(savedTubeSpecs).length, 0);
 assert.equal(Object.keys(savedJmxSpecs).length, 0);
+for (const arm of sizingRows.filter(r => /^(upper|lower)_/.test(r.member))) {
+  assert.equal(arm.wheel_jmx, null);
+  assert.equal(arm.wheel_jmx_margin, null);
+  assert(arm.hardware_checks.every(c => c.connection !== 'wheel'));
+  assert(Object.values(jmxVariants[sizingRowKey(arm)]).every(v => v.wheel_jmx === null));
+  savedJmxSpecs[jmxKey(arm)] = {wheel_jmx: 'JMX5'};
+  applySavedJmxSpecs();
+  applyJmxEnd(arm, 'wheel_jmx', 'JMX4');
+  assert.equal(arm.wheel_jmx, null);
+}
 for (const pushrod of sizingRows.filter(r => r.member === 'pushrod')) {
   assert.equal(pushrod.yield_safety_factor, 3);
   assert.equal(pushrod.ultimate_safety_factor, 3);

@@ -2,3 +2,9 @@ __pycache__/
 *.py[cod]
 .tmp/
 outputs/
+output/
+node_modules/
+_site/
+.venv/
+*.log
+tmp_sheet_read/import_ok.txt

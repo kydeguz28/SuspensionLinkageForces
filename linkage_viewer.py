@@ -23,7 +23,9 @@ def jmx_variants(config, result):
         for option in options:
             candidate = copy.deepcopy(sizing)
             for spec in candidate.get(axle, {}).values():
-                spec["chassis_jmx"] = spec["wheel_jmx"] = option
+                for end in ("chassis_jmx", "wheel_jmx"):
+                    if spec.get(end) is not None:
+                        spec[end] = option
             for row in build_sizing_summary(assembly, solved, candidate):
                 if row["member"] == "shock": continue
                 key = assembly["name"] + ":" + row["member"]

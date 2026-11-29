@@ -125,25 +125,25 @@
         "tube_id_in": 0.31,
         "tube_od_in": 0.375,
         "chassis_jmx": "JMX4",
-        "wheel_jmx": "JMX4"
+        "wheel_jmx": null
       },
       "lower_aft": {
         "tube_id_in": 0.444,
         "tube_od_in": 0.5,
         "chassis_jmx": "JMX3",
-        "wheel_jmx": "JMX3"
+        "wheel_jmx": null
       },
       "upper_fore": {
         "tube_id_in": 0.31,
         "tube_od_in": 0.375,
         "chassis_jmx": "JMX3",
-        "wheel_jmx": "JMX3"
+        "wheel_jmx": null
       },
       "upper_aft": {
         "tube_id_in": 0.31,
         "tube_od_in": 0.375,
         "chassis_jmx": "JMX3",
-        "wheel_jmx": "JMX3"
+        "wheel_jmx": null
       },
       "pushrod": {
         "tube_id_in": 0.402,
@@ -165,25 +165,25 @@
         "tube_id_in": 0.444,
         "tube_od_in": 0.5,
         "chassis_jmx": "JMX4",
-        "wheel_jmx": "JMX4"
+        "wheel_jmx": null
       },
       "lower_aft": {
         "tube_id_in": 0.444,
         "tube_od_in": 0.5,
         "chassis_jmx": "JMX4",
-        "wheel_jmx": "JMX4"
+        "wheel_jmx": null
       },
       "upper_fore": {
         "tube_id_in": 0.31,
         "tube_od_in": 0.375,
         "chassis_jmx": "JMX3",
-        "wheel_jmx": "JMX3"
+        "wheel_jmx": null
       },
       "upper_aft": {
         "tube_id_in": 0.31,
         "tube_od_in": 0.375,
         "chassis_jmx": "JMX4",
-        "wheel_jmx": "JMX4"
+        "wheel_jmx": null
       },
       "pushrod": {
         "tube_id_in": 0.402,
@@ -194,8 +194,8 @@
         "ultimate_safety_factor": 3.0
       }
     },
-    "source_note": "Catalog auto-selection with minimum modeled margin 0.1 across both sides and every load case. Minimum-weight tubes (minimum area at fixed length and density) and smallest passing JMX size at both ends. Minimum tube OD 0.375 in. Configured material strengths and per-member tube safety factors retained. Stock OD/ID pairs: examples/sources/allowed_4130_tubes.json. Rod-end checks remain workbook proxies; physical fit and damper ratings unverified.",
-    "spec_revision": "mk12-allowed-stock-pushrod-fs3-2026-11-28",
+    "source_note": "Catalog auto-selection with minimum modeled margin 0.1 across both sides and every load case. Minimum-weight tubes (minimum area at fixed length and density) and smallest passing JMX size at each fitted end. Minimum tube OD 0.375 in. Configured material strengths and per-member tube safety factors retained. Stock OD/ID pairs: examples/sources/allowed_4130_tubes.json. Rod-end checks remain workbook proxies; physical fit and damper ratings unverified.",
+    "spec_revision": "mk12-inboard-only-aarms-2026-11-28",
     "minimum_tube_od_in": 0.375,
     "tube_catalog_source": "examples/sources/allowed_4130_tubes.json"
   },

@@ -26,8 +26,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Verify calculations
-        run: python -m unittest discover -s tests
+      - name: Set up Node for editor checks
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify calculations, editors, and generated artifacts
+        run: python tools/check.py
 
       - name: Build self-contained viewer
         run: python suspension_linkage_forces.py examples/mk12_front.json --output-dir outputs
@@ -38,6 +43,7 @@ jobs:
           cp outputs/suspension_linkages_3d_current.html _site/index.html
           cp outputs/suspension_forces.json _site/downloads/
           cp outputs/suspension_forces.csv _site/downloads/
+          cp -r outputs/assets _site/assets
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

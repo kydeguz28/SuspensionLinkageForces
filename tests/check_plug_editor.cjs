@@ -22,7 +22,7 @@ assert.equal(calculatePlug({...row,wheel_jmx:'JMX5'},'wheel_jmx').valid,false);
 assert.equal(calculatePlug({...row,wheel_jmx:'NA'},'wheel_jmx').valid,false);
 let count=0;for(const assembly of payload.result.assemblies)for(const member of assembly.sizing_summary){
  if(member.member==='shock')continue;
- for(const end of ['chassis_jmx','wheel_jmx']){const p=calculatePlug(member,end);assert(p.valid);assert(p.margin>=0);count++;}
-}assert.equal(count,48);
+ for(const end of ['chassis_jmx','wheel_jmx']){if(member[end]===null)continue;const p=calculatePlug(member,end);assert(p.valid);assert(p.margin>=0);count++;}
+}assert.equal(count,32);
 `,ctx);
-console.log('Workbook JMX3/4/5 parity, per-end mapping, mass, short engagement, invalid fit and all 48 defaults passed');
+console.log('Workbook JMX3/4/5 parity, per-end mapping, mass, short engagement, invalid fit and all 32 fitted defaults passed');

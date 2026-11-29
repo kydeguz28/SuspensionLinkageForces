@@ -28,13 +28,16 @@ Inputs come from CAD coordinates and tire load cases. Outputs are reviewed in a 
 - Six ideal two-force suspension members per assembly.
 - Rigid-rocker moment equilibrium about a defined pivot axis.
 - Static, small-deflection model; local wishbone bending requires beam analysis or FEA.
-- The supplied workbook does not contain production rocker/shock packaging coordinates.
+- The active Mk12 configuration uses recorded linkage and packaging updates;
+  earlier workbook/example geometry remains historical evidence.
 
 ## Evidence on Hand
 
-- `examples/mk11_reference.json` contains translated Mk11 geometry and load cases.
+- `examples/mk12_front.json` is the active four-corner Mk12 model (despite its filename).
+- `examples/sources/README.md` identifies current geometry and stock sources.
+- `examples/mk11_reference.json` contains historical translated Mk11 geometry and load cases.
 - `tests/test_suspension_linkage_forces.py` verifies equilibrium and sign consistency.
-- Rocker and shock coordinates in the example are explicitly illustrative.
+- Illustrative coordinates in historical examples must not be substituted for active inputs.
 
 ## Product Principles
 
